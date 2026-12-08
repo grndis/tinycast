@@ -30,7 +30,8 @@ final class QuickActionCoordinator {
     private let panels = QuickActionPanelController()
     private unowned let core: AppCore
 
-    private static let launcherCommands = Set(BuiltInQuickAction.allCases.map(CommandID.init))
+    private static let launcherCommands: Set<CommandID> =
+        Set(BuiltInQuickAction.allCases.map(CommandID.init)).union([.translateScreen])
 
     /// One at a time: two runs race for one selection, and the second overwrites the first's work.
     @ObservationIgnored private var running: Task<Void, Never>?
@@ -61,6 +62,7 @@ final class QuickActionCoordinator {
 
     func applyEnabled() {
         appIndex.setCommandsVisible(Self.launcherCommands, settings.quickActionsEnabled)
+        core.translateCoordinator.applyEnabled(settings.quickActionsEnabled)
         applyCustomQuickActionsPresence()
         guard settings.quickActionsEnabled else {
             cancel()

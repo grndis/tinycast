@@ -176,6 +176,8 @@ final class LauncherCoordinator {
             core.quickActionCoordinator.run(.rewrite)
         case .translate:
             core.quickActionCoordinator.run(.translate)
+        case .translateScreen:
+            paletteCoordinator.togglePalette(mode: .translate)
         case .summarize:
             core.quickActionCoordinator.run(.summarize)
         case .calculatorHistory:

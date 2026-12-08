@@ -1,0 +1,264 @@
+import SwiftUI
+
+/// The two-pane Translate screen: source left, translation right, language menus above each.
+@MainActor
+struct TranslateScreen: PaletteScreen {
+    struct Row: Identifiable { let id: String }
+
+    let coordinator: TranslateCoordinator
+    let core: AppCore
+
+    var rows: [Row] { [] }
+    var primaryActionTitle: String { String(localized: "Copy Translation") }
+    let hidesSearchField = true
+    let actsWithoutRows = true
+
+    func ownsVerticalKeys(at selection: Int) -> Bool { true }
+
+    func hasPrimaryAction(at selection: Int) -> Bool { !coordinator.translation.isEmpty }
+    func isPrimaryActionEnabled(at selection: Int) -> Bool { !coordinator.translation.isEmpty }
+    func hasActions(at selection: Int) -> Bool {
+        !coordinator.source.isEmpty || !coordinator.translation.isEmpty
+    }
+
+    func activate(at selection: Int) {
+        coordinator.copyTranslation()
+    }
+
+    func pasteKeepingWindowOpen(at selection: Int) -> Bool {
+        guard !coordinator.translation.isEmpty else { return false }
+        coordinator.pasteKeepingWindowOpen(into: core.paletteCoordinator.targetApp)
+        return true
+    }
+
+    func actions(at selection: Int) -> PopoverMenuContent? {
+        guard hasActions(at: selection) else { return nil }
+        return PopoverMenuContent(items: [
+            PopoverMenuItem(
+                title: String(localized: "Copy Translation"), systemImage: "doc.on.doc",
+                isEnabled: !coordinator.translation.isEmpty
+            ) { coordinator.copyTranslation() },
+            PopoverMenuItem(
+                title: String(localized: "Copy Source"), systemImage: "doc.text",
+                isEnabled: !coordinator.source.isEmpty
+            ) { coordinator.copySource() },
+            PopoverMenuItem(
+                title: String(localized: "Paste to Active App"),
+                systemImage: "arrow.right.doc.on.clipboard",
+                isEnabled: !coordinator.translation.isEmpty,
+                startsSection: true
+            ) { coordinator.paste(to: core.paletteCoordinator.targetApp) },
+            PopoverMenuItem(
+                title: String(localized: "Swap Languages"),
+                systemImage: "arrow.left.arrow.right"
+            ) { coordinator.swap() },
+        ])
+    }
+
+    func escape() -> Bool {
+        guard !coordinator.source.isEmpty else { return false }
+        coordinator.clearSource()
+        return true
+    }
+
+    func body(selection: Int, scroll: ScrollIntent) -> AnyView {
+        AnyView(TranslateView(coordinator: coordinator, core: core))
+    }
+}
+
+private struct TranslateView: View {
+    @Bindable var coordinator: TranslateCoordinator
+    let core: AppCore
+    @Environment(\.metrics) private var metrics
+    @FocusState private var sourceFocused: Bool
+
+    var body: some View {
+        HStack(spacing: 0) {
+            pane(isSource: true)
+            Rectangle()
+                .fill(Theme.Colors.separator)
+                .frame(width: 1)
+            pane(isSource: false)
+        }
+        .overlay(alignment: .center) { swapButton }
+        .onAppear {
+            coordinator.loadLanguages()
+            sourceFocused = true
+        }
+        .onDisappear { coordinator.stopSpeaking() }
+        .onKeyPress(keys: ["s"], phases: .down) { press in
+            guard press.modifiers.contains(.command) else { return .ignored }
+            coordinator.swap()
+            return .handled
+        }
+    }
+
+    private func pane(isSource: Bool) -> some View {
+        VStack(spacing: 0) {
+            HStack(spacing: metrics.spacing.xs) {
+                languageMenu(isSource: isSource)
+                Spacer()
+            }
+            .padding(.horizontal, metrics.spacing.md)
+            .padding(.top, metrics.spacing.sm)
+            .padding(.bottom, metrics.spacing.xs)
+
+            Group {
+                if isSource {
+                    sourceEditor
+                } else {
+                    translationView
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+            HStack(spacing: metrics.spacing.sm) {
+                Button {
+                    if isSource {
+                        coordinator.speakSource()
+                    } else {
+                        coordinator.speakTranslation()
+                    }
+                } label: {
+                    Image(systemName: "speaker.wave.2")
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Theme.Colors.textSecondary)
+                .help(String(localized: "Speak"))
+                Spacer()
+                if isSource {
+                    Text(coordinator.countLabel)
+                        .font(.system(size: metrics.scaled(11)))
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                }
+            }
+            .padding(.horizontal, metrics.spacing.md)
+            .padding(.vertical, metrics.spacing.sm)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func languageMenu(isSource: Bool) -> some View {
+        Menu {
+            if isSource {
+                Button {
+                    coordinator.setSourceLanguage(nil)
+                } label: {
+                    if coordinator.sourceLanguage == nil {
+                        Label(String(localized: "Detect Language"), systemImage: "checkmark")
+                    } else {
+                        Text(String(localized: "Detect Language"))
+                    }
+                }
+                Divider()
+            }
+            ForEach(offeredLanguages, id: \.minimalIdentifier) { language in
+                Button {
+                    if isSource {
+                        coordinator.setSourceLanguage(language)
+                    } else {
+                        coordinator.setTargetLanguage(language)
+                    }
+                } label: {
+                    if isCurrent(language, source: isSource) {
+                        Label(TextTranslator.displayName(of: language), systemImage: "checkmark")
+                    } else {
+                        Text(TextTranslator.displayName(of: language))
+                    }
+                }
+            }
+        } label: {
+            HStack(spacing: metrics.spacing.xxs) {
+                Text(isSource ? coordinator.sourceTitle : coordinator.targetTitle)
+                    .font(.system(size: metrics.scaled(13), weight: .medium))
+                Image(systemName: "chevron.down")
+                    .font(.system(size: metrics.scaled(9), weight: .semibold))
+            }
+            .foregroundStyle(Theme.Colors.textPrimary)
+        }
+        .menuStyle(.borderlessButton)
+        .fixedSize()
+    }
+
+    private var offeredLanguages: [Locale.Language] {
+        var offered = coordinator.languages
+        if let source = coordinator.sourceLanguage,
+            !offered.contains(where: { $0.isEquivalent(to: source) })
+        {
+            offered.insert(source, at: 0)
+        }
+        if !offered.contains(where: { $0.isEquivalent(to: coordinator.targetLanguage) }) {
+            offered.insert(coordinator.targetLanguage, at: 0)
+        }
+        return offered
+    }
+
+    private func isCurrent(_ language: Locale.Language, source: Bool) -> Bool {
+        if source {
+            guard let chosen = coordinator.sourceLanguage else { return false }
+            return chosen.isEquivalent(to: language)
+        }
+        return coordinator.targetLanguage.isEquivalent(to: language)
+    }
+
+    private var sourceEditor: some View {
+        TextEditor(text: $coordinator.source)
+            .font(.system(size: metrics.scaled(16)))
+            .scrollContentBackground(.hidden)
+            .background(Theme.Colors.cardFill.opacity(0.35))
+            .focused($sourceFocused)
+            .overlay(alignment: .topLeading) {
+                if coordinator.source.isEmpty {
+                    Text(String(localized: "Enter text to translate…"))
+                        .font(.system(size: metrics.scaled(16)))
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 8)
+                        .allowsHitTesting(false)
+                }
+            }
+            .onChange(of: coordinator.source) { coordinator.sourceChanged() }
+    }
+
+    private var translationView: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: metrics.spacing.sm) {
+                if coordinator.isTranslating {
+                    ProgressView()
+                        .controlSize(.small)
+                } else if let error = coordinator.errorMessage {
+                    Text(error)
+                        .font(.system(size: metrics.scaled(13)))
+                        .foregroundStyle(Theme.Colors.destructive)
+                } else if coordinator.translation.isEmpty {
+                    Text(String(localized: "Translation appears here."))
+                        .font(.system(size: metrics.scaled(16)))
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                } else {
+                    Text(coordinator.translation)
+                        .font(.system(size: metrics.scaled(16)))
+                        .textSelection(.enabled)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            }
+            .padding(.horizontal, metrics.spacing.md)
+            .padding(.vertical, metrics.spacing.sm)
+        }
+        .background(Theme.Colors.cardFill.opacity(0.35))
+    }
+
+    private var swapButton: some View {
+        Button {
+            coordinator.swap()
+        } label: {
+            Image(systemName: "arrow.left.arrow.right")
+                .font(.system(size: metrics.scaled(12), weight: .semibold))
+                .foregroundStyle(Theme.Colors.textPrimary)
+                .frame(width: 30, height: 30)
+                .background(Theme.Colors.cardFill, in: Circle())
+                .overlay(Circle().strokeBorder(Theme.Colors.separator, lineWidth: 0.5))
+        }
+        .buttonStyle(.plain)
+        .help(String(localized: "Swap Languages"))
+    }
+}

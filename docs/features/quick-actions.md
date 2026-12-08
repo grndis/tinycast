@@ -9,6 +9,10 @@ action.
 A **custom Quick Action** is a name, a glyph and a prompt, run through the same provider. It takes a
 shortcut and a launcher row like any other.
 
+The manual counterpart is [Translate](translate.md): a two-pane palette screen for a passage, still on
+Apple's translator. The inline action keeps its id but reads **Quick Translate**, so the two never
+share a name.
+
 Quick Actions is the provider layer's second consumer. It shares the provider connections and
 selectable Markdown renderer with AI Chat.
 
