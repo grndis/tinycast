@@ -46,10 +46,13 @@ final class TranslateCoordinator {
 
     var targetTitle: String { TextTranslator.displayName(of: targetLanguage) }
 
-    var countLabel: String {
-        let words = TranslateLanguages.wordCount(source)
-        let characters = TranslateLanguages.characterCount(source)
-        return "\(words) \(String(localized: "Words")) · \(characters) \(String(localized: "Characters"))"
+    func countLabel(for text: String) -> String {
+        let words = TranslateLanguages.wordCount(text)
+        let characters = TranslateLanguages.characterCount(text)
+        let wordUnit = words == 1 ? String(localized: "Word") : String(localized: "Words")
+        let characterUnit =
+            characters == 1 ? String(localized: "Character") : String(localized: "Characters")
+        return "\(words) \(wordUnit) · \(characters) \(characterUnit)"
     }
 
     /// A fresh presentation: no text, the default pair and the framework's languages.

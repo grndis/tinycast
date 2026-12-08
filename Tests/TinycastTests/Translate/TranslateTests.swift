@@ -23,12 +23,16 @@ struct TranslateTests {
         #expect(detected.target.minimalIdentifier == "fr")
     }
 
-    @Test func theStoredQuickActionsTargetWinsOverTheSystemLanguage() {
-        let system = Locale.Language(identifier: "en")
+    @Test func theStoredQuickActionsTargetWinsOverThePreferredLanguage() {
+        let english = Locale.Language(identifier: "en-ID")
+        let indonesian = Locale.Language(identifier: "id-ID")
+        let preferred = [english, indonesian]
         #expect(
-            TranslateLanguages.defaultTarget(stored: "", system: system).minimalIdentifier == "en")
+            TranslateLanguages.defaultTarget(stored: "", preferred: preferred, ui: english)
+                .languageCode == "id")
         #expect(
-            TranslateLanguages.defaultTarget(stored: "de", system: system).minimalIdentifier == "de")
+            TranslateLanguages.defaultTarget(stored: "de", preferred: preferred, ui: english)
+                .languageCode == "de")
     }
 
     @Test func countsFollowTheSourceText() {
