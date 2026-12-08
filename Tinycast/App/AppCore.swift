@@ -291,9 +291,6 @@ final class AppCore {
             TranslateLanguages.defaultTarget(
                 stored: quickActionSettings.settings.targetLanguage,
                 system: Locale.current.language)
-        },
-        onHide: { [paletteCoordinator] in
-            if paletteCoordinator.isShowing(.translate) { paletteCoordinator.hidePalette() }
         })
     @ObservationIgnored private(set) lazy var deepLinkCoordinator = DeepLinkCoordinator(
         scheme: AppURLScheme.current, settings: settings, hotKeys: hotKeys,

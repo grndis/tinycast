@@ -19,7 +19,6 @@ final class TranslateCoordinator {
     @ObservationIgnored private let translate:
         @MainActor (String, Locale.Language?, Locale.Language) async throws -> String
     @ObservationIgnored private let debounce: Duration
-    @ObservationIgnored private let onHide: () -> Void
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var languageLoad: Task<Void, Never>?
     @ObservationIgnored private var runID = UUID()
@@ -29,13 +28,11 @@ final class TranslateCoordinator {
         defaultTarget: @escaping () -> Locale.Language,
         debounce: Duration = .milliseconds(500),
         translate: @escaping @MainActor (String, Locale.Language?, Locale.Language) async throws ->
-            String = { try await TextTranslator.translate($0, from: $1, to: $2) },
-        onHide: @escaping () -> Void = {}
+            String = { try await TextTranslator.translate($0, from: $1, to: $2) }
     ) {
         self.defaultTarget = defaultTarget
         self.debounce = debounce
         self.translate = translate
-        self.onHide = onHide
         targetLanguage = defaultTarget()
     }
 
@@ -147,13 +144,6 @@ final class TranslateCoordinator {
 
     func stopSpeaking() {
         speech.stopSpeaking(at: .immediate)
-    }
-
-    func applyEnabled(_ enabled: Bool) {
-        guard !enabled else { return }
-        cancel()
-        stopSpeaking()
-        onHide()
     }
 
     private func speak(_ text: String, language: Locale.Language?) {

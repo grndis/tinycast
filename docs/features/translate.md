@@ -16,8 +16,10 @@ on device, no AI provider, no network.
   and rewrites line breaks; a translation needs both.
 - **One run at a time.** Every edit, language change and swap cancels the previous task; a newer run
   carries a token so an older result cannot land after it.
-- **The target default is the Quick Actions "Translate to" setting**, then the Mac's language. V1 adds
-  no preference and no `SettingsFileKey`.
+- **No feature switch of its own.** The screen never reads a selection, so it stays available when Quick
+  Actions is off; the inline **Quick Translate** is the one that switch gates.
+- **The target default is the Quick Actions "Translate to" setting**, then the Mac's language. The
+  setting is read, not owned: V1 adds no preference and no `SettingsFileKey`.
 - **The picker offers Apple's own supported languages.** `TextTranslator.supportedLanguages()` is the
   list, so a pair that would only fail at press time is never offered.
 - **Esc clears before it leaves.** A non-empty source is the screen's first Escape stop; the second
