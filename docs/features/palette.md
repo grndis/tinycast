@@ -638,26 +638,28 @@ handled in `PalettePanel.sendEvent` before `super` hands the event to the respon
 Adding a chord that "does nothing" is almost always one of these; check `sendEvent`, and then
 whether macOS has claimed the chord, before assuming the handler is wrong.
 
-## Emacs navigation chords
+## Emacs and Vim navigation chords
 
-⌃N/⌃P and ⌃F/⌃B navigate exactly as ↓/↑ and →/← do. The collapsed bar uses the horizontal pair
-to select Search or a shortcut; on the emoji grid all four step the selection. Other screens leave
-the horizontal pair to the caret.
+⌃N/⌃P and ⌃F/⌃B (Emacs) and ⌃J/⌃K and ⌃H/⌃L (Vim) navigate exactly as ↓/↑ and →/← do. The
+collapsed bar uses the horizontal pair to select Search or a shortcut; on the emoji grid all four
+step the selection. Other screens leave the horizontal pair to the caret.
 
 A grid takes only a bare ←/→, and only while it shows two or more items. With ⇧, ⌥, ⌘ or ⌃ the
 arrow always reaches the field editor, so ⌥←, ⌘← and ⌘⇧← move or select in the query, and with one
 result or none a bare arrow moves the caret too: there is nothing to step to.
 
-None of them reach `onKeyPress` on their own: AppKit's key-binding table hands the field editor
-`moveDown:` / `moveUp:` / `moveForward:` / `moveBackward:` first, and in a one-line field the vertical
-pair walks the caret to the end or the start rather than moving anything.
+None of them reach `onKeyPress` on their own: AppKit's key-binding table consumes them in the field
+editor first — the Emacs pair as `moveDown:` / `moveUp:` / `moveForward:` / `moveBackward:`, ⌃J as a
+line break and ⌃H as a delete — and in a one-line field the vertical pair walks the caret to the end
+or the start rather than moving anything.
 
 `PalettePanel.sendEvent` therefore rewrites each chord into its arrow and re-dispatches, ahead of every
 other rule it applies. Nothing else changes: the arrow handlers in `RootPaletteView` are the only
 navigation code, so compact shortcut selection, expand-on-↓, the grid's row and column steps, menu
 highlight movement and the scroll-into-view intent all follow for free. Expanded non-grid screens
-keep ⌃F/⌃B because `moveHorizontally` leaves →/← `.ignored` there, and the field editor moves by a character
-exactly as the chord natively would. A chord carrying any modifier beyond ⌃ (⌃⇧Q, say) is left alone.
+keep the horizontal chords (⌃F/⌃B, ⌃H/⌃L) because `moveHorizontally` leaves →/← `.ignored` there,
+and the field editor moves by a character exactly as the chord natively would. A chord carrying any
+modifier beyond ⌃ (⌃⇧Q, say) is left alone.
 
 Character shortcut handlers accept every key so SwiftUI still calls them when the active input
 source produces a non-ASCII character. Inside the callback, `ASCIIKeyboardLayout` resolves
