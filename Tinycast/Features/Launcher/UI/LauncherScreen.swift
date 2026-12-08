@@ -1,5 +1,18 @@
 import SwiftUI
 
+/// Horizontal navigation across the launcher's sections; `starts` are their first rows.
+struct LauncherSections: Equatable {
+    let starts: [Int]
+
+    /// The first row of the neighbouring section, or nil at either end.
+    func move(_ delta: Int, from selection: Int) -> Int? {
+        guard starts.count > 1 else { return nil }
+        let current = starts.lastIndex(where: { $0 <= selection }) ?? 0
+        let target = current + delta
+        return starts.indices.contains(target) ? starts[target] : nil
+    }
+}
+
 /// The root search: favorites, meetings, suggestions, then one section per kind, led by any card.
 struct LauncherScreen: PaletteScreen {
     let appIndex: AppIndex
@@ -33,6 +46,16 @@ struct LauncherScreen: PaletteScreen {
     private let fallbacks: [(fallback: Fallback, entry: AppEntry)]
     /// Resolved in `init`: the palette indexes this several times per event, so it can't recompute.
     let rows: [Row]
+
+    /// The first row of every visible section, in display order.
+    private let sections: LauncherSections
+
+    /// Publication order for the kind sections; `LauncherList` groups by the same list.
+    static let sectionOrder: [AppEntry.Kind] = [
+        .meeting, .application, .systemSettings, .extensionCommand, .quicklink, .appleShortcut,
+        .snippet, .systemAction, .windowLayout, .windowRoom, .windowCommand, .customCommand,
+        .quickAction, .command
+    ]
 
     init(
         appIndex: AppIndex, favorites: FavoritesStore, visibility: VisibilityStore,
@@ -97,6 +120,23 @@ struct LauncherScreen: PaletteScreen {
         self.meetingCount = pinsFavorites ? ordered.meetingCount : 0
         self.suggestionCount = pinsFavorites ? ordered.suggestionCount : 0
         self.matchCount = matchCount
+        var sectionStarts: [Int] = []
+        var cursor = 0
+        if calc != nil || color != nil || meeting != nil { sectionStarts.append(cursor); cursor += 1 }
+        if !pinnedFavorites.isEmpty { sectionStarts.append(cursor); cursor += pinnedFavorites.count }
+        if self.meetingCount > 0 { sectionStarts.append(cursor); cursor += self.meetingCount }
+        if self.suggestionCount > 0 { sectionStarts.append(cursor); cursor += self.suggestionCount }
+        if self.matchCount > 0 { sectionStarts.append(cursor); cursor += self.matchCount }
+        var grouped: [AppEntry.Kind: Int] = [:]
+        for app in results.dropFirst(self.meetingCount + self.suggestionCount + self.matchCount) {
+            grouped[app.kind, default: 0] += 1
+        }
+        for kind in Self.sectionOrder {
+            if let count = grouped[kind] { sectionStarts.append(cursor); cursor += count }
+        }
+        if !files.isEmpty { sectionStarts.append(cursor); cursor += files.count }
+        if !fallbacks.isEmpty { sectionStarts.append(cursor) }
+        self.sections = LauncherSections(starts: sectionStarts)
         if let calc {
             self.rows = [.calc(calc)] + entries
         } else if let color {
@@ -417,6 +457,12 @@ struct LauncherScreen: PaletteScreen {
         guard pinnedFavorites.indices.contains(index) else { return false }
         activate(at: index + (leadCard == nil ? 0 : 1))
         return true
+    }
+
+    /// ←/→ step to the neighbouring section's first row; a typed query keeps them as caret keys.
+    func move(_ delta: Int, axis: PaletteAxis, from selection: Int) -> Int? {
+        guard axis == .horizontal, vm.query.isEmpty else { return nil }
+        return sections.move(delta, from: selection)
     }
 
     /// ⌥⌘↑/↓ — swap with the neighbouring favorite; the ends of the section have nowhere to go.

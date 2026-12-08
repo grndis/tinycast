@@ -296,6 +296,14 @@ Category queries show headers without pinning favorites or handing out their ⌘
 a row records its visit; the query is learned only when it did not match that row's category, so
 category browsing cannot teach every window command the same search term.
 
+### Horizontal section jumps
+
+With an empty query, ←/→ step the selection to the first row of the previous or next section — the
+lead card, Favorites, Meetings, Suggestions, Results, each kind, Files, Fallbacks. With text in the
+query they stay caret keys, so editing is unchanged. `LauncherSections` is the pure index walk;
+`LauncherScreen.move` gates it on the empty query and `LauncherList` groups by the same
+`sectionOrder`, so a new kind lands in both places at once.
+
 ### Contextual commands
 
 A **contextual** command is one the query itself supplies the target for, so it exists only while a
