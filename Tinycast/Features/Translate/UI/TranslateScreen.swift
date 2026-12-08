@@ -25,6 +25,8 @@ struct TranslateScreen: PaletteScreen {
         coordinator.copyTranslation()
     }
 
+    func secondary(at selection: Int) -> Bool { false }
+
     func pasteKeepingWindowOpen(at selection: Int) -> Bool {
         guard !coordinator.translation.isEmpty else { return false }
         coordinator.pasteKeepingWindowOpen(into: core.paletteCoordinator.targetApp)
