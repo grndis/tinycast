@@ -103,7 +103,7 @@ private struct TranslateView: View {
             languageMenu(isSource: isSource)
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, metrics.spacing.lg)
-                .padding(.bottom, metrics.spacing.xl)
+                .padding(.bottom, metrics.spacing.xxl)
 
             Group {
                 if isSource {
@@ -153,7 +153,7 @@ private struct TranslateView: View {
                     .foregroundStyle(Theme.Colors.textSecondary)
             }
         }
-        .padding(.horizontal, metrics.spacing.xl)
+        .padding(.horizontal, metrics.spacing.xxl)
         .padding(.vertical, metrics.spacing.md)
     }
 
@@ -232,9 +232,9 @@ private struct TranslateView: View {
             .font(metrics.typography.rowTitle)
             .foregroundStyle(Theme.Colors.textPrimary)
             .scrollContentBackground(.hidden)
-            // The text system's own line-fragment inset, taken off before the field's 12 pt.
+            // The text system's own line-fragment inset, taken off before the field's 20 pt.
             .padding(.horizontal, -metrics.scaled(5))
-            .padding(.horizontal, metrics.spacing.xl)
+            .padding(.horizontal, metrics.spacing.xxl)
             .padding(.vertical, metrics.spacing.md)
             .focused($sourceFocused)
             .focusEffectDisabled()
@@ -243,7 +243,7 @@ private struct TranslateView: View {
                     Text(String(localized: "Enter text to translate…"))
                         .font(metrics.typography.rowTitle)
                         .foregroundStyle(Theme.Colors.textTertiary)
-                        .padding(.horizontal, metrics.spacing.xl)
+                        .padding(.horizontal, metrics.spacing.xxl)
                         .padding(.vertical, metrics.spacing.md)
                         .allowsHitTesting(false)
                 }
@@ -273,7 +273,7 @@ private struct TranslateView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.horizontal, metrics.spacing.xl)
+            .padding(.horizontal, metrics.spacing.xxl)
             .padding(.vertical, metrics.spacing.md)
         }
     }

@@ -46,8 +46,8 @@ card; the translation sits directly on the palette glass, like Raycast's two-pan
 button is a solid control on the seam, not a transparent overlay. A back chevron sits inside the top
 row at the leading edge, and Esc still clears the source before it leaves.
 
-The text uses the extension form's metrics — `rowTitle` body font, 12 pt horizontal and 8 pt vertical
-inset, `cardFill`/`border` chrome — so a translated word starts on the same line as every other field.
+The text keeps the extension form's `rowTitle` body font and 8 pt vertical rhythm, with a wider
+20 pt horizontal inset so the seam's swap control never crowds a line.
 The source footer carries the word/character count; the translation footer carries only the speaker.
 
 ## Keyboard
