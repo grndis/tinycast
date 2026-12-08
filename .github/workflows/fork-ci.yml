@@ -1,0 +1,55 @@
+name: Fork CI
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+
+      - name: Select Xcode 27
+        run: |
+          XCODE_PATH="$(find -E /Applications -maxdepth 1 -type d -regex '.*/Xcode_27(\.[0-9]+)*\.app' | sort -V | tail -n1)"
+          if [ -z "$XCODE_PATH" ]; then
+            echo "::error::No released Xcode 27.x found. Installed:"
+            ls /Applications | grep -i xcode || true
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$XCODE_PATH/Contents/Developer" >> "$GITHUB_ENV"
+
+      # Ad-hoc signing: a CI build is for verification and a throwaway test app, not a TCC-stable install.
+      - name: Install SwiftLint
+        run: brew list swiftlint >/dev/null 2>&1 || brew install swiftlint
+
+      - name: Lint
+        run: ./Scripts/lint.sh
+
+      - name: Test
+        run: |
+          # The two skipped suites depend on a GUI session's OCR models and font metrics, not on code.
+          xcodebuild test -project Tinycast.xcodeproj -scheme Tinycast \
+            -destination "platform=macOS,arch=$(uname -m)" \
+            -derivedDataPath build/DerivedData \
+            -skip-testing:TinycastTests/ClipboardTextTests \
+            -skip-testing:TinycastTests/FormInputTests \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- -quiet
+
+      - name: Package the Debug app
+        run: |
+          ditto -c -k --keepParent \
+            "build/DerivedData/Build/Products/Debug/Tinycast Dev.app" \
+            "Tinycast-Dev-${GITHUB_SHA::7}.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tinycast-dev-${{ github.sha }}
+          path: Tinycast-Dev-*.zip
+          retention-days: 14
