@@ -217,7 +217,8 @@ these invariants:
   of its ring (moving the selection, Escape, Tab past the last field, or an arrow at its edge) goes through
   `returnFocusToSearchField()`, because the row that owned those fields is about to stop being
   selected and a field that unmounts while focused leaves the panel with no first responder at all.
-  ↵ on a blank required argument focuses it instead of launching.
+  ↵ on a blank required argument focuses it instead of launching. An arrow at the query's edge enters
+  the ring too: → takes the first field, ← the last.
 - **Never read a `@FocusState` back in the tick that writes it.** It still reports the old field, so
   `searchFocused = argumentFocused == nil` resolved to `false` and Tab out of the last argument
   focused nothing; AppKit's key-view loop then answered the next presses instead. Both writes come
