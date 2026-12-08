@@ -1272,6 +1272,12 @@ struct RootPaletteView: View {
             escapeMenu()
             return true
         }
+        if modifiers.contains(.control),
+            ASCIIKeyboardLayout.character(for: event)?.lowercased() == "m"
+        {
+            activateMenuItem(menuSelection)
+            return true
+        }
         if vm.mode.isNativeEditor,
             (hostWindow as? PalettePanel)?.onCommandShortcut?(event) == true
         {

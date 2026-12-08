@@ -641,7 +641,8 @@ whether macOS has claimed the chord, before assuming the handler is wrong.
 
 ## Emacs and Vim navigation chords
 
-⌃N/⌃P and ⌃F/⌃B (Emacs) and ⌃J/⌃K and ⌃H/⌃L (Vim) navigate exactly as ↓/↑ and →/← do. The
+⌃N/⌃P and ⌃F/⌃B (Emacs) and ⌃J/⌃K and ⌃H/⌃L (Vim) navigate exactly as ↓/↑ and →/← do. ⌃M is
+Return, except in a multi-line text editor, where it stays a newline. The
 collapsed bar uses the horizontal pair to select Search or a shortcut; on the emoji grid all four
 step the selection; on the launcher with an empty query the horizontal pair jumps between sections.
 Other screens leave the horizontal pair to the caret.

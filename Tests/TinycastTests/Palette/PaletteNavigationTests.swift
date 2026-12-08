@@ -477,6 +477,20 @@ struct PaletteNavigationTests {
         #expect(PalettePanel.navigationArrow(for: Self.key(kVK_ANSI_H, "h", [])) == nil)
     }
 
+    @Test func controlMRespellsAsReturn() {
+        let respelled = PalettePanel.navigationReturn(for: Self.key(kVK_ANSI_M, "m", [.control]))
+        #expect(respelled?.keyCode == UInt16(kVK_Return))
+        #expect(respelled?.modifierFlags.isEmpty == true)
+        #expect(respelled?.specialKey == .carriageReturn)
+    }
+
+    @Test func anMWithAnotherModifierStaysItself() {
+        #expect(
+            PalettePanel.navigationReturn(for: Self.key(kVK_ANSI_M, "m", [.control, .shift]))
+                == nil)
+        #expect(PalettePanel.navigationReturn(for: Self.key(kVK_ANSI_M, "m", [])) == nil)
+    }
+
     // MARK: Header focus ring
 
     @Test func anArrowAtEitherQueryEdgeEntersTheArgumentRing() {

@@ -121,6 +121,25 @@ final class PalettePanel: NSPanel, AnimatedPanel {
             keyCode: UInt16(arrow.code))
     }
 
+    /// ⌃M, respelled as Return so the launcher's own Enter path serves it.
+    static func navigationReturn(for event: NSEvent) -> NSEvent? {
+        guard event.modifierFlags.intersection([.command, .option, .control, .shift]) == .control,
+            (ASCIIKeyboardLayout.character(for: event)?.lowercased()
+                ?? event.charactersIgnoringModifiers?.lowercased()) == "m"
+        else { return nil }
+        return NSEvent.keyEvent(
+            with: .keyDown,
+            location: event.locationInWindow,
+            modifierFlags: [],
+            timestamp: event.timestamp,
+            windowNumber: event.windowNumber,
+            context: nil,
+            characters: "\r",
+            charactersIgnoringModifiers: "\r",
+            isARepeat: event.isARepeat,
+            keyCode: UInt16(kVK_Return))
+    }
+
     private static let caretColor = NSColor(Theme.Colors.textPrimary)
 
     /// Caret hiding on SwiftUI's own field editor. docs/features/palette.md#menu-open-input-freeze
@@ -194,6 +213,14 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         default: break
         }
         defer { applyCursorPolicy(for: event) }
+        // ⌃M is Return, but a multi-line editor keeps it as a newline.
+        if event.type == .keyDown,
+            fieldEditor?.isFieldEditor != false,
+            let key = Self.navigationReturn(for: event)
+        {
+            sendEvent(key)
+            return
+        }
         // Before every other rule, so the arrows' own policies apply to the chords too.
         if event.type == .keyDown, let arrow = Self.navigationArrow(for: event) {
             sendEvent(arrow)
