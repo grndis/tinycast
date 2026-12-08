@@ -76,6 +76,9 @@ private struct TranslateView: View {
     @Environment(\.metrics) private var metrics
     @FocusState private var sourceFocused: Bool
 
+    /// Raycast leaves room for the seam's swap control, not just the field's normal inset.
+    private var textInset: CGFloat { metrics.spacing.xxl + metrics.spacing.xs }
+
     var body: some View {
         HStack(spacing: 0) {
             pane(isSource: true)
@@ -153,7 +156,7 @@ private struct TranslateView: View {
                     .foregroundStyle(Theme.Colors.textSecondary)
             }
         }
-        .padding(.horizontal, metrics.spacing.xxl)
+        .padding(.horizontal, textInset)
         .padding(.vertical, metrics.spacing.md)
     }
 
@@ -234,7 +237,7 @@ private struct TranslateView: View {
             .scrollContentBackground(.hidden)
             // The text system's own line-fragment inset, taken off before the field's 20 pt.
             .padding(.horizontal, -metrics.scaled(5))
-            .padding(.horizontal, metrics.spacing.xxl)
+            .padding(.horizontal, textInset)
             .padding(.vertical, metrics.spacing.md)
             .focused($sourceFocused)
             .focusEffectDisabled()
@@ -243,7 +246,7 @@ private struct TranslateView: View {
                     Text(String(localized: "Enter text to translate…"))
                         .font(metrics.typography.rowTitle)
                         .foregroundStyle(Theme.Colors.textTertiary)
-                        .padding(.horizontal, metrics.spacing.xxl)
+                        .padding(.horizontal, textInset)
                         .padding(.vertical, metrics.spacing.md)
                         .allowsHitTesting(false)
                 }
@@ -273,7 +276,7 @@ private struct TranslateView: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.horizontal, metrics.spacing.xxl)
+            .padding(.horizontal, textInset)
             .padding(.vertical, metrics.spacing.md)
         }
     }

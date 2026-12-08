@@ -47,7 +47,7 @@ button is a solid control on the seam, not a transparent overlay. A back chevron
 row at the leading edge, and Esc still clears the source before it leaves.
 
 The text keeps the extension form's `rowTitle` body font and 8 pt vertical rhythm, with a wider
-20 pt horizontal inset so the seam's swap control never crowds a line.
+24 pt horizontal inset so the seam's swap control never crowds a line.
 The source footer carries the word/character count; the translation footer carries only the speaker.
 
 ## Keyboard
