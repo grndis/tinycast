@@ -1310,11 +1310,11 @@ struct RootPaletteView: View {
             ASCIIKeyboardLayout.character(for: event)?.lowercased()
             ?? event.charactersIgnoringModifiers?.lowercased()
         if modifiers.contains(.control) {
-            if character == "n" {
+            if character == "n" || character == "j" {
                 moveMenu(1)
                 return true
             }
-            if character == "p" {
+            if character == "p" || character == "k" {
                 moveMenu(-1)
                 return true
             }
