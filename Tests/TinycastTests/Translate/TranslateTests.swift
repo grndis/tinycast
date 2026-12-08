@@ -29,10 +29,10 @@ struct TranslateTests {
         let preferred = [english, indonesian]
         #expect(
             TranslateLanguages.defaultTarget(stored: "", preferred: preferred, ui: english)
-                .languageCode == "id")
+                .minimalIdentifier == "id")
         #expect(
             TranslateLanguages.defaultTarget(stored: "de", preferred: preferred, ui: english)
-                .languageCode == "de")
+                .minimalIdentifier == "de")
     }
 
     @Test func countsFollowTheSourceText() {
