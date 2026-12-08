@@ -1,6 +1,7 @@
 import AppKit
 import Carbon.HIToolbox
 import CoreGraphics
+import SwiftUI
 import Testing
 
 @testable import Tinycast
@@ -474,6 +475,16 @@ struct PaletteNavigationTests {
 
     @Test func anUnmodifiedKeyStaysItself() {
         #expect(PalettePanel.navigationArrow(for: Self.key(kVK_ANSI_H, "h", [])) == nil)
+    }
+
+    // MARK: Header focus ring
+
+    @Test func anArrowAtEitherQueryEdgeEntersTheArgumentRing() {
+        let accessory = PaletteHeaderAccessory(
+            width: 0, fieldNames: ["one", "two"], firstIncompleteField: nil,
+            view: AnyView(Color.clear))
+        #expect(accessory.field(after: nil, backwards: false) == "one")
+        #expect(accessory.field(after: nil, backwards: true) == "two")
     }
 
     // MARK: Launcher sections

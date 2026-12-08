@@ -1506,6 +1506,7 @@ struct RootPaletteView: View {
     }
 
     /// Right at an inline field's end and Left at its start continue the same ring as Tab.
+    /// Left from the query lands on the ring's last field, so both edges enter the strip.
     private func installHeaderArrowHandler(in window: NSWindow?) {
         guard let panel = window as? PalettePanel else { return }
         panel.onHeaderFieldBoundaryArrow = { boundary in
@@ -1517,8 +1518,7 @@ struct RootPaletteView: View {
             else { return false }
             switch boundary {
             case .leading:
-                // Query's left edge keeps its normal caret behavior; an argument moves back.
-                guard argumentFocused != nil else { return false }
+                // The query's left edge still has the ring's last field, the mirror of Right.
                 advanceTabFocus(backwards: true)
             case .trailing:
                 advanceTabFocus(backwards: false)
