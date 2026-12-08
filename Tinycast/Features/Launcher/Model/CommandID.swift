@@ -7,6 +7,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case fixGrammar = "command:fix-grammar"
     case rewrite = "command:rewrite"
     case translate = "command:translate"
+    case translateScreen = "command:translate-screen"
     case summarize = "command:summarize"
     case calculatorHistory = "command:calculator-history"
     case clipboardHistory = "command:clipboard-history"
@@ -84,6 +85,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .fixGrammar: return BuiltInQuickAction.fixGrammar.titleResource
         case .rewrite: return BuiltInQuickAction.rewrite.titleResource
         case .translate: return BuiltInQuickAction.translate.titleResource
+        case .translateScreen: return "Translate"
         case .summarize: return BuiltInQuickAction.summarize.titleResource
         case .calculatorHistory: return "Calculator History"
         case .clipboardHistory: return "Clipboard History"
@@ -137,6 +139,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .fixGrammar: return BuiltInQuickAction.fixGrammar.symbol
         case .rewrite: return BuiltInQuickAction.rewrite.symbol
         case .translate: return BuiltInQuickAction.translate.symbol
+        case .translateScreen: return "translate"
         case .summarize: return BuiltInQuickAction.summarize.symbol
         case .calculatorHistory: return "plus.forwardslash.minus"
         case .clipboardHistory: return "list.clipboard.fill"
@@ -183,7 +186,8 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     var tint: IconTint {
         switch self {
         case .quickAI, .aiChat: return .purple
-        case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
+        case .fixGrammar, .rewrite, .translate, .translateScreen, .summarize, .clipboardHistory,
+            .pasteSequentially:
             return .indigo
         case .calculatorHistory, .checkForUpdates: return .green
         case .searchEmoji: return .orange

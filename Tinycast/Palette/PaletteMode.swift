@@ -25,6 +25,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case snippets
     case snippetEditor
     case dictionary
+    case translate
     case extensionCommand
 
     var id: String { rawValue }
@@ -55,6 +56,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .quicklinks, .quicklinkEditor: return Quicklink.sfSymbol
         case .snippets, .snippetEditor: return "curlybraces"
         case .dictionary: return "book.closed"
+        case .translate: return "translate"
         case .extensionCommand: return "puzzlepiece.extension"
         }
     }
@@ -83,6 +85,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .snippets: return String(localized: "Search snippets…")
         case .snippetEditor: return String(localized: "Snippet editor")
         case .dictionary: return String(localized: "Look up a word…")
+        case .translate: return String(localized: "Translate text…")
         // Replaced by the command's own `searchBarPlaceholder` whenever it declares one.
         case .extensionCommand: return String(localized: "Search…")
         }

@@ -286,6 +286,15 @@ final class AppCore {
     @ObservationIgnored private(set) lazy var quickAICoordinator = QuickAICoordinator(
         chats: aiChats, settings: settings, palette: palette,
         paletteCoordinator: paletteCoordinator, core: self)
+    @ObservationIgnored private(set) lazy var translateCoordinator = TranslateCoordinator(
+        defaultTarget: { [quickActionSettings] in
+            TranslateLanguages.defaultTarget(
+                stored: quickActionSettings.settings.targetLanguage,
+                system: Locale.current.language)
+        },
+        onHide: { [paletteCoordinator] in
+            if paletteCoordinator.isShowing(.translate) { paletteCoordinator.hidePalette() }
+        })
     @ObservationIgnored private(set) lazy var deepLinkCoordinator = DeepLinkCoordinator(
         scheme: AppURLScheme.current, settings: settings, hotKeys: hotKeys,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
@@ -393,6 +402,7 @@ final class AppCore {
                 case .menuSearch: self?.menuSearchCoordinator.load()
                 case .switchWindows: self?.windowSwitchCoordinator.load()
                 case .rooms, .roomWindows: self?.roomCoordinator.load()
+                case .translate: self?.translateCoordinator.prepare()
                 default: break
                 }
             }
