@@ -99,14 +99,14 @@ private struct TranslateView: View {
                 languageMenu(isSource: isSource)
                 Spacer()
             }
-            .padding(.horizontal, metrics.spacing.md)
+            .padding(.horizontal, metrics.spacing.xl)
             .padding(.top, metrics.spacing.md)
             .padding(.bottom, metrics.spacing.sm)
 
             Rectangle()
                 .fill(Theme.Colors.separator)
                 .frame(height: 0.5)
-                .padding(.horizontal, metrics.spacing.md)
+                .padding(.horizontal, metrics.spacing.xl)
 
             Group {
                 if isSource {
@@ -132,20 +132,23 @@ private struct TranslateView: View {
                 .help(String(localized: "Speak"))
                 Spacer()
                 Text(coordinator.countLabel(for: isSource ? coordinator.source : coordinator.translation))
-                    .font(.system(size: metrics.scaled(11)))
+                    .font(metrics.typography.rowTrailing)
                     .foregroundStyle(Theme.Colors.textSecondary)
             }
-            .padding(.horizontal, metrics.spacing.md)
+            .padding(.horizontal, metrics.spacing.xl)
             .padding(.vertical, metrics.spacing.sm)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(
-            Theme.Colors.cardFill.opacity(0.26),
-            in: RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous)
+            Theme.Colors.cardFill,
+            in: RoundedRectangle(cornerRadius: metrics.radius.formField, style: .continuous)
         )
         .overlay(
-            RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous)
-                .strokeBorder(Theme.Colors.separator, lineWidth: 0.5)
+            RoundedRectangle(cornerRadius: metrics.radius.formField, style: .continuous)
+                .strokeBorder(
+                    isSource && sourceFocused ? Theme.Colors.border : Theme.Colors.separator,
+                    lineWidth: isSource && sourceFocused
+                        ? metrics.size.formFieldFocusStroke : 0.5)
         )
     }
 
@@ -181,7 +184,8 @@ private struct TranslateView: View {
         } label: {
             HStack(spacing: metrics.spacing.xxs) {
                 Text(isSource ? coordinator.sourceTitle : coordinator.targetTitle)
-                    .font(.system(size: metrics.scaled(13), weight: .medium))
+                    .font(metrics.typography.rowTitle)
+                    .fontWeight(.medium)
                 Image(systemName: "chevron.down")
                     .font(.system(size: metrics.scaled(9), weight: .semibold))
             }
@@ -215,16 +219,22 @@ private struct TranslateView: View {
 
     private var sourceEditor: some View {
         TextEditor(text: $coordinator.source)
-            .font(.system(size: metrics.scaled(15)))
+            .font(metrics.typography.rowTitle)
+            .foregroundStyle(Theme.Colors.textPrimary)
             .scrollContentBackground(.hidden)
+            // The text system's own line-fragment inset, taken off before the field's 12 pt.
+            .padding(.horizontal, -metrics.scaled(5))
+            .padding(.horizontal, metrics.spacing.xl)
+            .padding(.vertical, metrics.spacing.md)
             .focused($sourceFocused)
+            .focusEffectDisabled()
             .overlay(alignment: .topLeading) {
                 if coordinator.source.isEmpty {
                     Text(String(localized: "Enter text to translate…"))
-                        .font(.system(size: metrics.scaled(15)))
-                        .foregroundStyle(Theme.Colors.textSecondary)
-                        .padding(.horizontal, 5)
-                        .padding(.vertical, 8)
+                        .font(metrics.typography.rowTitle)
+                        .foregroundStyle(Theme.Colors.textTertiary)
+                        .padding(.horizontal, metrics.spacing.xl)
+                        .padding(.vertical, metrics.spacing.md)
                         .allowsHitTesting(false)
                 }
             }
@@ -239,22 +249,22 @@ private struct TranslateView: View {
                         .controlSize(.small)
                 } else if let error = coordinator.errorMessage {
                     Text(error)
-                        .font(.system(size: metrics.scaled(13)))
+                        .font(metrics.typography.rowTrailing)
                         .foregroundStyle(Theme.Colors.destructive)
                 } else if coordinator.translation.isEmpty {
                     Text(String(localized: "Translation appears here."))
-                        .font(.system(size: metrics.scaled(15)))
-                        .foregroundStyle(Theme.Colors.textSecondary)
+                        .font(metrics.typography.rowTitle)
+                        .foregroundStyle(Theme.Colors.textTertiary)
                 } else {
                     Text(coordinator.translation)
-                        .font(.system(size: metrics.scaled(15)))
+                        .font(metrics.typography.rowTitle)
                         .foregroundStyle(Theme.Colors.textPrimary)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
-            .padding(.horizontal, metrics.spacing.md)
-            .padding(.vertical, metrics.spacing.sm)
+            .padding(.horizontal, metrics.spacing.xl)
+            .padding(.vertical, metrics.spacing.md)
         }
     }
 
