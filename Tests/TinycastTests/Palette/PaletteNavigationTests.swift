@@ -475,4 +475,15 @@ struct PaletteNavigationTests {
     @Test func anUnmodifiedKeyStaysItself() {
         #expect(PalettePanel.navigationArrow(for: Self.key(kVK_ANSI_H, "h", [])) == nil)
     }
+
+    // MARK: Launcher sections
+
+    @Test func horizontalNavigationStepsBetweenLauncherSections() {
+        let sections = LauncherSections(starts: [0, 3, 7, 9])
+        #expect(sections.move(-1, from: 5) == 0)
+        #expect(sections.move(1, from: 5) == 7)
+        #expect(sections.move(1, from: 9) == nil)
+        #expect(sections.move(-1, from: 0) == nil)
+        #expect(LauncherSections(starts: [4]).move(1, from: 4) == nil)
+    }
 }

@@ -642,7 +642,8 @@ whether macOS has claimed the chord, before assuming the handler is wrong.
 
 ⌃N/⌃P and ⌃F/⌃B (Emacs) and ⌃J/⌃K and ⌃H/⌃L (Vim) navigate exactly as ↓/↑ and →/← do. The
 collapsed bar uses the horizontal pair to select Search or a shortcut; on the emoji grid all four
-step the selection. Other screens leave the horizontal pair to the caret.
+step the selection; on the launcher with an empty query the horizontal pair jumps between sections.
+Other screens leave the horizontal pair to the caret.
 
 A grid takes only a bare ←/→, and only while it shows two or more items. With ⇧, ⌥, ⌘ or ⌃ the
 arrow always reaches the field editor, so ⌥←, ⌘← and ⌘⇧← move or select in the query, and with one

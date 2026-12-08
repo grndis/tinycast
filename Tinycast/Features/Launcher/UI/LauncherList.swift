@@ -135,11 +135,7 @@ struct LauncherList: View {
             rows.append(contentsOf: matches.map { .app($0) })
         }
         // Publication order, so rows match the flat index.
-        let kinds: [AppEntry.Kind] = [
-            .meeting, .application, .systemSettings, .extensionCommand, .quicklink, .appleShortcut,
-            .snippet, .systemAction, .windowLayout, .windowRoom, .windowCommand, .customCommand,
-            .quickAction, .command
-        ]
+        let kinds = LauncherScreen.sectionOrder
         for kind in kinds {
             guard let group = grouped[kind], !group.isEmpty else { continue }
             rows.append(.header(kind.descriptor.sectionTitle.resolved()))
