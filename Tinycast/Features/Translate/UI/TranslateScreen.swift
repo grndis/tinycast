@@ -7,6 +7,7 @@ struct TranslateScreen: PaletteScreen {
 
     let coordinator: TranslateCoordinator
     let core: AppCore
+    let onBack: () -> Void
 
     var rows: [Row] { [] }
     var primaryActionTitle: String { String(localized: "Copy Translation") }
@@ -64,23 +65,27 @@ struct TranslateScreen: PaletteScreen {
     }
 
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
-        AnyView(TranslateView(coordinator: coordinator, core: core))
+        AnyView(TranslateView(coordinator: coordinator, core: core, onBack: onBack))
     }
 }
 
 private struct TranslateView: View {
     @Bindable var coordinator: TranslateCoordinator
     let core: AppCore
+    let onBack: () -> Void
     @Environment(\.metrics) private var metrics
     @FocusState private var sourceFocused: Bool
 
     var body: some View {
-        HStack(spacing: metrics.spacing.md) {
+        HStack(spacing: 0) {
             pane(isSource: true)
             pane(isSource: false)
         }
-        .padding(metrics.spacing.sm)
+        .overlay(alignment: .topLeading) { backButton }
         .overlay(alignment: .center) { swapButton }
+        .padding(.horizontal, metrics.spacing.lg)
+        .padding(.top, metrics.spacing.md)
+        .padding(.bottom, metrics.spacing.sm)
         .onAppear {
             coordinator.loadLanguages()
             sourceFocused = true
@@ -95,18 +100,10 @@ private struct TranslateView: View {
 
     private func pane(isSource: Bool) -> some View {
         VStack(spacing: 0) {
-            HStack(spacing: metrics.spacing.xs) {
-                languageMenu(isSource: isSource)
-                Spacer()
-            }
-            .padding(.horizontal, metrics.spacing.xl)
-            .padding(.top, metrics.spacing.md)
-            .padding(.bottom, metrics.spacing.sm)
-
-            Rectangle()
-                .fill(Theme.Colors.separator)
-                .frame(height: 0.5)
-                .padding(.horizontal, metrics.spacing.xl)
+            languageMenu(isSource: isSource)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, metrics.spacing.lg)
+                .padding(.bottom, metrics.spacing.xl)
 
             Group {
                 if isSource {
@@ -117,39 +114,47 @@ private struct TranslateView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-            HStack(spacing: metrics.spacing.sm) {
-                Button {
-                    if isSource {
-                        coordinator.speakSource()
-                    } else {
-                        coordinator.speakTranslation()
-                    }
-                } label: {
-                    Image(systemName: "speaker.wave.2")
+            footer(isSource: isSource)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background {
+            if isSource {
+                RoundedRectangle(cornerRadius: metrics.radius.card, style: .continuous)
+                    .fill(Theme.Colors.controlSurface)
+            }
+        }
+        .overlay {
+            if isSource {
+                RoundedRectangle(cornerRadius: metrics.radius.card, style: .continuous)
+                    .strokeBorder(Theme.Colors.separator, lineWidth: 0.5)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func footer(isSource: Bool) -> some View {
+        HStack(spacing: metrics.spacing.sm) {
+            Button {
+                if isSource {
+                    coordinator.speakSource()
+                } else {
+                    coordinator.speakTranslation()
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(Theme.Colors.textSecondary)
-                .help(String(localized: "Speak"))
+            } label: {
+                Image(systemName: "speaker.wave.2")
+            }
+            .buttonStyle(.plain)
+            .foregroundStyle(Theme.Colors.textSecondary)
+            .help(String(localized: "Speak"))
+            if isSource {
                 Spacer()
-                Text(coordinator.countLabel(for: isSource ? coordinator.source : coordinator.translation))
+                Text(coordinator.countLabel(for: coordinator.source))
                     .font(metrics.typography.rowTrailing)
                     .foregroundStyle(Theme.Colors.textSecondary)
             }
-            .padding(.horizontal, metrics.spacing.xl)
-            .padding(.vertical, metrics.spacing.sm)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(
-            Theme.Colors.cardFill,
-            in: RoundedRectangle(cornerRadius: metrics.radius.formField, style: .continuous)
-        )
-        .overlay(
-            RoundedRectangle(cornerRadius: metrics.radius.formField, style: .continuous)
-                .strokeBorder(
-                    isSource && sourceFocused ? Theme.Colors.border : Theme.Colors.separator,
-                    lineWidth: isSource && sourceFocused
-                        ? metrics.size.formFieldFocusStroke : 0.5)
-        )
+        .padding(.horizontal, metrics.spacing.xl)
+        .padding(.vertical, metrics.spacing.md)
     }
 
     private func languageMenu(isSource: Bool) -> some View {
@@ -183,6 +188,11 @@ private struct TranslateView: View {
             }
         } label: {
             HStack(spacing: metrics.spacing.xxs) {
+                if isSource && coordinator.sourceLanguage == nil {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: metrics.scaled(10)))
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                }
                 Text(isSource ? coordinator.sourceTitle : coordinator.targetTitle)
                     .font(metrics.typography.rowTitle)
                     .fontWeight(.medium)
@@ -268,6 +278,19 @@ private struct TranslateView: View {
         }
     }
 
+    private var backButton: some View {
+        Button(action: onBack) {
+            Image(systemName: "chevron.left")
+                .font(.system(size: metrics.scaled(12), weight: .semibold))
+                .foregroundStyle(Theme.Colors.textSecondary)
+                .frame(width: 24, height: 24)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .padding(metrics.spacing.md)
+        .help(String(localized: "Back"))
+    }
+
     private var swapButton: some View {
         Button {
             coordinator.swap()
@@ -275,10 +298,10 @@ private struct TranslateView: View {
             Image(systemName: "arrow.left.arrow.right")
                 .font(.system(size: metrics.scaled(12), weight: .semibold))
                 .foregroundStyle(Theme.Colors.textPrimary)
-                .frame(width: 32, height: 32)
-                .background(Theme.Colors.cardFill, in: Circle())
-                .overlay(Circle().strokeBorder(Theme.Colors.separator, lineWidth: 0.5))
-                .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
+                .frame(width: 36, height: 36)
+                .background(Theme.Colors.windowSurface, in: Circle())
+                .overlay(Circle().strokeBorder(Theme.Colors.border, lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.18), radius: 6, y: 2)
         }
         .buttonStyle(.plain)
         .help(String(localized: "Swap Languages"))

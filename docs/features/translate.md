@@ -40,10 +40,15 @@ source edit → 500 ms debounce → TextTranslator.translate(text, from: source?
 The source language is `nil` for **Detect Language**; `TextTranslator.detectedLanguage(of:)` feeds the
 `(Detected)` subtitle and the swap. Pinning either language re-runs immediately.
 
-Each pane is its own rounded card: language menu and separator on top, text in the middle, speaker
-and a singular/plural word-count on the bottom. The swap button sits on the seam between them.
+The screen owns its top edge: the palette's header is not shown in Translate, so the language
+pickers are the topmost row and the text runs to the panel's full height. The source is one rounded
+card; the translation sits directly on the palette glass, like Raycast's two-pane Translate. The swap
+button is a solid control on the seam, not a transparent overlay. A back chevron sits inside the top
+row at the leading edge, and Esc still clears the source before it leaves.
+
 The text uses the extension form's metrics — `rowTitle` body font, 12 pt horizontal and 8 pt vertical
 inset, `cardFill`/`border` chrome — so a translated word starts on the same line as every other field.
+The source footer carries the word/character count; the translation footer carries only the speaker.
 
 ## Keyboard
 
