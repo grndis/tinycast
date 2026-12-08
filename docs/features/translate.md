@@ -42,6 +42,8 @@ The source language is `nil` for **Detect Language**; `TextTranslator.detectedLa
 
 Each pane is its own rounded card: language menu and separator on top, text in the middle, speaker
 and a singular/plural word-count on the bottom. The swap button sits on the seam between them.
+The text uses the extension form's metrics — `rowTitle` body font, 12 pt horizontal and 8 pt vertical
+inset, `cardFill`/`border` chrome — so a translated word starts on the same line as every other field.
 
 ## Keyboard
 
