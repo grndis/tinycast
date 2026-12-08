@@ -290,7 +290,8 @@ final class AppCore {
         defaultTarget: { [quickActionSettings] in
             TranslateLanguages.defaultTarget(
                 stored: quickActionSettings.settings.targetLanguage,
-                system: Locale.current.language)
+                preferred: SystemLanguages.preferred.map(Locale.Language.init(identifier:)),
+                ui: Locale.current.language)
         })
     @ObservationIgnored private(set) lazy var deepLinkCoordinator = DeepLinkCoordinator(
         scheme: AppURLScheme.current, settings: settings, hotKeys: hotKeys,

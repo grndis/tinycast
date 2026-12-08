@@ -18,8 +18,9 @@ on device, no AI provider, no network.
   carries a token so an older result cannot land after it.
 - **No feature switch of its own.** The screen never reads a selection, so it stays available when Quick
   Actions is off; the inline **Quick Translate** is the one that switch gates.
-- **The target default is the Quick Actions "Translate to" setting**, then the Mac's language. The
-  setting is read, not owned: V1 adds no preference and no `SettingsFileKey`.
+- **The target default is the Quick Actions "Translate to" setting**, otherwise the first preferred
+  language that is not the UI's — an English UI on an Indonesian Mac starts on Indonesian. The setting
+  is read, not owned: V1 adds no preference and no `SettingsFileKey`.
 - **The picker offers Apple's own supported languages.** `TextTranslator.supportedLanguages()` is the
   list, so a pair that would only fail at press time is never offered.
 - **Esc clears before it leaves.** A non-empty source is the screen's first Escape stop; the second
@@ -38,6 +39,9 @@ source edit → 500 ms debounce → TextTranslator.translate(text, from: source?
 
 The source language is `nil` for **Detect Language**; `TextTranslator.detectedLanguage(of:)` feeds the
 `(Detected)` subtitle and the swap. Pinning either language re-runs immediately.
+
+Each pane is its own rounded card: language menu and separator on top, text in the middle, speaker
+and a singular/plural word-count on the bottom. The swap button sits on the seam between them.
 
 ## Keyboard
 

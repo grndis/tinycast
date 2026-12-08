@@ -9,9 +9,12 @@ enum TranslateLanguages {
         (source: target, target: source ?? detected ?? target)
     }
 
-    /// The stored Quick Actions target, or the Mac's own language.
-    static func defaultTarget(stored: String, system: Locale.Language) -> Locale.Language {
-        stored.isEmpty ? system : Locale.Language(identifier: stored)
+    /// The stored Quick Actions target, else the first preferred language that is not the UI's.
+    static func defaultTarget(
+        stored: String, preferred: [Locale.Language], ui: Locale.Language
+    ) -> Locale.Language {
+        if !stored.isEmpty { return Locale.Language(identifier: stored) }
+        return preferred.first { $0.languageCode != ui.languageCode } ?? ui
     }
 
     static func wordCount(_ text: String) -> Int {

@@ -75,13 +75,11 @@ private struct TranslateView: View {
     @FocusState private var sourceFocused: Bool
 
     var body: some View {
-        HStack(spacing: 0) {
+        HStack(spacing: metrics.spacing.md) {
             pane(isSource: true)
-            Rectangle()
-                .fill(Theme.Colors.separator)
-                .frame(width: 1)
             pane(isSource: false)
         }
+        .padding(metrics.spacing.sm)
         .overlay(alignment: .center) { swapButton }
         .onAppear {
             coordinator.loadLanguages()
@@ -102,8 +100,13 @@ private struct TranslateView: View {
                 Spacer()
             }
             .padding(.horizontal, metrics.spacing.md)
-            .padding(.top, metrics.spacing.sm)
-            .padding(.bottom, metrics.spacing.xs)
+            .padding(.top, metrics.spacing.md)
+            .padding(.bottom, metrics.spacing.sm)
+
+            Rectangle()
+                .fill(Theme.Colors.separator)
+                .frame(height: 0.5)
+                .padding(.horizontal, metrics.spacing.md)
 
             Group {
                 if isSource {
@@ -128,16 +131,22 @@ private struct TranslateView: View {
                 .foregroundStyle(Theme.Colors.textSecondary)
                 .help(String(localized: "Speak"))
                 Spacer()
-                if isSource {
-                    Text(coordinator.countLabel)
-                        .font(.system(size: metrics.scaled(11)))
-                        .foregroundStyle(Theme.Colors.textSecondary)
-                }
+                Text(coordinator.countLabel(for: isSource ? coordinator.source : coordinator.translation))
+                    .font(.system(size: metrics.scaled(11)))
+                    .foregroundStyle(Theme.Colors.textSecondary)
             }
             .padding(.horizontal, metrics.spacing.md)
             .padding(.vertical, metrics.spacing.sm)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(
+            Theme.Colors.cardFill.opacity(0.26),
+            in: RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous)
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous)
+                .strokeBorder(Theme.Colors.separator, lineWidth: 0.5)
+        )
     }
 
     private func languageMenu(isSource: Bool) -> some View {
@@ -179,6 +188,7 @@ private struct TranslateView: View {
             .foregroundStyle(Theme.Colors.textPrimary)
         }
         .menuStyle(.borderlessButton)
+        .menuIndicator(.hidden)
         .fixedSize()
     }
 
@@ -205,14 +215,13 @@ private struct TranslateView: View {
 
     private var sourceEditor: some View {
         TextEditor(text: $coordinator.source)
-            .font(.system(size: metrics.scaled(16)))
+            .font(.system(size: metrics.scaled(15)))
             .scrollContentBackground(.hidden)
-            .background(Theme.Colors.cardFill.opacity(0.35))
             .focused($sourceFocused)
             .overlay(alignment: .topLeading) {
                 if coordinator.source.isEmpty {
                     Text(String(localized: "Enter text to translate…"))
-                        .font(.system(size: metrics.scaled(16)))
+                        .font(.system(size: metrics.scaled(15)))
                         .foregroundStyle(Theme.Colors.textSecondary)
                         .padding(.horizontal, 5)
                         .padding(.vertical, 8)
@@ -234,11 +243,12 @@ private struct TranslateView: View {
                         .foregroundStyle(Theme.Colors.destructive)
                 } else if coordinator.translation.isEmpty {
                     Text(String(localized: "Translation appears here."))
-                        .font(.system(size: metrics.scaled(16)))
+                        .font(.system(size: metrics.scaled(15)))
                         .foregroundStyle(Theme.Colors.textSecondary)
                 } else {
                     Text(coordinator.translation)
-                        .font(.system(size: metrics.scaled(16)))
+                        .font(.system(size: metrics.scaled(15)))
+                        .foregroundStyle(Theme.Colors.textPrimary)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -246,7 +256,6 @@ private struct TranslateView: View {
             .padding(.horizontal, metrics.spacing.md)
             .padding(.vertical, metrics.spacing.sm)
         }
-        .background(Theme.Colors.cardFill.opacity(0.35))
     }
 
     private var swapButton: some View {
@@ -256,9 +265,10 @@ private struct TranslateView: View {
             Image(systemName: "arrow.left.arrow.right")
                 .font(.system(size: metrics.scaled(12), weight: .semibold))
                 .foregroundStyle(Theme.Colors.textPrimary)
-                .frame(width: 30, height: 30)
+                .frame(width: 32, height: 32)
                 .background(Theme.Colors.cardFill, in: Circle())
                 .overlay(Circle().strokeBorder(Theme.Colors.separator, lineWidth: 0.5))
+                .shadow(color: .black.opacity(0.15), radius: 4, y: 1)
         }
         .buttonStyle(.plain)
         .help(String(localized: "Swap Languages"))
