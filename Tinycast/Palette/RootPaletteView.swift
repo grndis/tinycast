@@ -128,7 +128,8 @@ struct RootPaletteView: View {
         case .dictionary:
             return DictionaryScreen(session: dictionary, core: core, vm: vm)
         case .translate:
-            return TranslateScreen(coordinator: core.translateCoordinator, core: core)
+            return TranslateScreen(
+                coordinator: core.translateCoordinator, core: core, onBack: goBack)
         case .calculatorHistory:
             return CalculatorHistoryScreen(
                 history: calcHistory, currencyRates: currencyRates, core: core, vm: vm,
@@ -342,7 +343,10 @@ struct RootPaletteView: View {
                         screen.body(selection: sel, scroll: scroll)
                     }
                 }
-                .safeAreaInset(edge: .top, spacing: 0) { header }
+                .safeAreaInset(edge: .top, spacing: 0) {
+                    // Translate owns its top row: language pickers are the topmost element.
+                    if vm.mode != .translate { header }
+                }
                 .safeAreaInset(edge: .bottom, spacing: 0) {
                     if !isCollapsed {
                         bottomBar(
