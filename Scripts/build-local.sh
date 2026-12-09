@@ -21,6 +21,8 @@ xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Deb
     CODE_SIGNING_ALLOWED=NO -quiet
 
 APP="build/DerivedData/Build/Products/Debug/Tinycast Dev.app"
+# Build can outlive the keychain's lock timeout; unlock again immediately before signing.
+security unlock-keychain -p "$PASSWORD" "$KEYCHAIN"
 # Debug stays without hardened runtime: its .debug.dylib has no team for library validation.
 codesign --force --deep --timestamp=none --entitlements Tinycast/Tinycast.entitlements \
     --keychain "$KEYCHAIN" --sign "$IDENTITY" "$APP"
