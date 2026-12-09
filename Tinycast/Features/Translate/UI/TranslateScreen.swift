@@ -79,6 +79,9 @@ private struct TranslateView: View {
     /// Raycast leaves room for the seam's swap control, not just the field's normal inset.
     private var textInset: CGFloat { metrics.spacing.xxl + metrics.spacing.xs }
 
+    /// The card sits one inset inside the panel, so its corners stay concentric with it.
+    private var cardRadius: CGFloat { max(0, metrics.radius.panel - metrics.spacing.lg) }
+
     var body: some View {
         HStack(spacing: 0) {
             pane(isSource: true)
@@ -87,7 +90,7 @@ private struct TranslateView: View {
         .overlay(alignment: .topLeading) { backButton }
         .overlay(alignment: .center) { swapButton }
         .padding(.horizontal, metrics.spacing.lg)
-        .padding(.top, metrics.spacing.md)
+        .padding(.top, metrics.spacing.lg)
         .padding(.bottom, metrics.spacing.sm)
         .onAppear {
             coordinator.loadLanguages()
@@ -122,13 +125,13 @@ private struct TranslateView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background {
             if isSource {
-                RoundedRectangle(cornerRadius: metrics.radius.card, style: .continuous)
+                RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
                     .fill(Theme.Colors.controlSurface)
             }
         }
         .overlay {
             if isSource {
-                RoundedRectangle(cornerRadius: metrics.radius.card, style: .continuous)
+                RoundedRectangle(cornerRadius: cardRadius, style: .continuous)
                     .strokeBorder(Theme.Colors.separator, lineWidth: 0.5)
             }
         }
