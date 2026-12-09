@@ -2,7 +2,7 @@ name: Fork CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [build, "feat/**"]
   pull_request:
   workflow_dispatch:
 
