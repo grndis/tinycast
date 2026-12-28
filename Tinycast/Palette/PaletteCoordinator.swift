@@ -141,10 +141,10 @@ final class PaletteCoordinator {
         palette.pendingArgumentEntryID = entry.id
     }
 
-    func hidePalette(restoreFocus: Bool = true) {
+    func hidePalette(restoreFocus: Bool = true, animated: Bool = true) {
         menuSearch.reset()
         windowSwitch.reset()
-        windowController.hide(restoreFocus: restoreFocus)
+        windowController.hide(restoreFocus: restoreFocus, animated: animated)
     }
 
     /// A row dragged out and landed is a finished errand, so the palette leaves as after a paste.

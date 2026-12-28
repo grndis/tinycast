@@ -160,10 +160,19 @@ final class PaletteWindowController: NSObject, NSWindowDelegate {
         }
     }
 
-    func hide(restoreFocus: Bool) {
+    /// `animated` false skips AppKit's document-window close animation, which keeps drawing the
+    /// panel for a few frames after `orderOut`; commands that act on the screen need it gone now.
+    func hide(restoreFocus: Bool, animated: Bool = true) {
         previousTarget = nil
         NotesPanel.refusesInheritedKey = previousOwnWindow?.isVisible != true
-        panel?.orderOut(nil)
+        if let panel, !animated {
+            let behavior = panel.animationBehavior
+            panel.animationBehavior = .none
+            panel.orderOut(nil)
+            panel.animationBehavior = behavior
+        } else {
+            panel?.orderOut(nil)
+        }
         NotesPanel.refusesInheritedKey = false
         commandEscapeTap.disable()
         core.inputSourceSwitcher.endSession()

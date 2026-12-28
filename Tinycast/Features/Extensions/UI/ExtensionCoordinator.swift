@@ -274,7 +274,8 @@ final class ExtensionCoordinator {
         if command.mode == .view {
             closeScreen()
         } else if paletteCoordinator.isVisible {
-            paletteCoordinator.hidePalette()
+            // No close animation: a screen action the command starts must not catch the panel.
+            paletteCoordinator.hidePalette(animated: false)
         }
         guard
             let session = core.extensions.run(
