@@ -1257,16 +1257,17 @@ extension ExtensionsSuite.Runtime {
                     characters: characters, charactersIgnoringModifiers: characters,
                     isARepeat: false, keyCode: UInt16(keyCode)))
             first.sendEvent(event)
-            #expect(choices == [false])
+            // Return takes the destructive action, as Raycast's confirmAlert does; Escape cancels.
+            #expect(choices == [keyCode == kVK_Return])
             #expect(first.onKey == nil)
 
             let secondDismiss = try #require(present { choices.append($0) })
             oldKeyHandler?(.cancel)
             firstDismiss()
-            #expect(choices == [false])
+            #expect(choices == [keyCode == kVK_Return])
             #expect(visibility == [true, false, true])
             secondDismiss()
-            #expect(choices == [false, false])
+            #expect(choices == [keyCode == kVK_Return, false])
             #expect(visibility == [true, false, true, false])
         }
 

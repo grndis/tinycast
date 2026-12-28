@@ -47,7 +47,7 @@ final class DialogController: NSObject, NSWindowDelegate {
                 DialogAction(title: destructiveLabel, role: .destructive),
                 DialogAction(title: String(localized: "Cancel"), role: .cancel)
             ],
-            defaultIndex: 1, cancelIndex: 1)
+            defaultIndex: 0, cancelIndex: 1)
         guard let id = present(request, onChoose: { onChoice($0 == 0) }) else { return nil }
         return { [weak self, cancelIndex = request.cancelIndex] in self?.finish(cancelIndex, for: id) }
     }
