@@ -15,7 +15,7 @@ enum BuiltInQuickAction: String, CaseIterable, Codable, Identifiable, Sendable {
         switch self {
         case .fixGrammar: return "Fix Grammar"
         case .rewrite: return "Rewrite"
-        case .translate: return "Translate"
+        case .translate: return "Quick Translate"
         case .summarize: return "Summarize"
         }
     }

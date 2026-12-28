@@ -7,6 +7,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case fixGrammar = "command:fix-grammar"
     case rewrite = "command:rewrite"
     case translate = "command:translate"
+    case translateScreen = "command:translate-screen"
     case summarize = "command:summarize"
     case calculatorHistory = "command:calculator-history"
     case clipboardHistory = "command:clipboard-history"
@@ -46,6 +47,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
     case importSettings = "command:import-settings"
     case importFromRaycast = "command:import-from-raycast"
     case checkForUpdates = "command:check-for-updates"
+    case manageWidgets = "command:manage-widgets"
     case settings = "command:settings"
     case about = "command:about"
     case support = "command:support"
@@ -84,6 +86,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .fixGrammar: return BuiltInQuickAction.fixGrammar.titleResource
         case .rewrite: return BuiltInQuickAction.rewrite.titleResource
         case .translate: return BuiltInQuickAction.translate.titleResource
+        case .translateScreen: return "Translate"
         case .summarize: return BuiltInQuickAction.summarize.titleResource
         case .calculatorHistory: return "Calculator History"
         case .clipboardHistory: return "Clipboard History"
@@ -123,6 +126,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .importSettings: return "Import Backup"
         case .importFromRaycast: return "Import from Raycast"
         case .checkForUpdates: return "Check for Updates"
+        case .manageWidgets: return "Manage Widgets"
         case .settings: return "Tinycast Settings"
         case .about: return "About Tinycast"
         case .support: return "Support Tinycast"
@@ -137,6 +141,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .fixGrammar: return BuiltInQuickAction.fixGrammar.symbol
         case .rewrite: return BuiltInQuickAction.rewrite.symbol
         case .translate: return BuiltInQuickAction.translate.symbol
+        case .translateScreen: return "translate"
         case .summarize: return BuiltInQuickAction.summarize.symbol
         case .calculatorHistory: return "plus.forwardslash.minus"
         case .clipboardHistory: return "list.clipboard.fill"
@@ -173,6 +178,7 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
         case .importSettings: return "square.and.arrow.down.fill"
         case .importFromRaycast: return "arrow.down.doc.fill"
         case .checkForUpdates: return "arrow.down.circle.fill"
+        case .manageWidgets: return SettingsTab.widgets.systemImage
         case .settings: return "gearshape.fill"
         case .about: return "info.circle.fill"
         case .support: return "heart.fill"
@@ -182,8 +188,10 @@ enum CommandID: String, CaseIterable, Codable, Sendable {
 
     var tint: IconTint {
         switch self {
+        case .manageWidgets: return SettingsTab.widgets.tint
         case .quickAI, .aiChat: return .purple
-        case .fixGrammar, .rewrite, .translate, .summarize, .clipboardHistory, .pasteSequentially:
+        case .fixGrammar, .rewrite, .translate, .translateScreen, .summarize, .clipboardHistory,
+            .pasteSequentially:
             return .indigo
         case .calculatorHistory, .checkForUpdates: return .green
         case .searchEmoji: return .orange

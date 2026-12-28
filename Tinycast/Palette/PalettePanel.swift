@@ -30,7 +30,7 @@ final class PalettePanel: NSPanel, AnimatedPanel {
     /// Nil until a field takes focus; a non-activating panel can only scope input to this.
     var fieldEditorContext: NSTextInputContext? { fieldEditor?.inputContext }
 
-    /// SwiftUI's text fields all edit through the window's one shared field editor.
+    /// Search and inline arguments share the window's field editor.
     private var fieldEditor: NSTextView? { firstResponder as? NSTextView }
 
     func selectAllFieldEditorText() {
@@ -92,8 +92,8 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         kVK_Return, kVK_ANSI_KeypadEnter, kVK_Escape, kVK_Tab
     ]
 
-    /// ⌃N/⌃P/⌃F/⌃B respelled as their arrow, so the arrow handlers serve both spellings.
-    private static func emacsArrow(for event: NSEvent) -> NSEvent? {
+    /// ⌃N/⌃P/⌃F/⌃B and ⌃J/⌃K/⌃H/⌃L, respelled as arrows so one set of handlers serves both.
+    static func navigationArrow(for event: NSEvent) -> NSEvent? {
         guard event.modifierFlags.intersection([.command, .option, .control, .shift]) == .control
         else { return nil }
         let arrow: (key: KeyEquivalent, code: Int)
@@ -101,10 +101,10 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         switch ASCIIKeyboardLayout.character(for: event)?.lowercased()
             ?? event.charactersIgnoringModifiers?.lowercased()
         {
-        case "n": arrow = (.downArrow, kVK_DownArrow)
-        case "p": arrow = (.upArrow, kVK_UpArrow)
-        case "f": arrow = (.rightArrow, kVK_RightArrow)
-        case "b": arrow = (.leftArrow, kVK_LeftArrow)
+        case "n", "j": arrow = (.downArrow, kVK_DownArrow)
+        case "p", "k": arrow = (.upArrow, kVK_UpArrow)
+        case "f", "l": arrow = (.rightArrow, kVK_RightArrow)
+        case "b", "h": arrow = (.leftArrow, kVK_LeftArrow)
         default: return nil
         }
         let characters = String(arrow.key.character)
@@ -121,9 +121,28 @@ final class PalettePanel: NSPanel, AnimatedPanel {
             keyCode: UInt16(arrow.code))
     }
 
+    /// ⌃M, respelled as Return so the launcher's own Enter path serves it.
+    static func navigationReturn(for event: NSEvent) -> NSEvent? {
+        guard event.modifierFlags.intersection([.command, .option, .control, .shift]) == .control,
+            (ASCIIKeyboardLayout.character(for: event)?.lowercased()
+                ?? event.charactersIgnoringModifiers?.lowercased()) == "m"
+        else { return nil }
+        return NSEvent.keyEvent(
+            with: .keyDown,
+            location: event.locationInWindow,
+            modifierFlags: [],
+            timestamp: event.timestamp,
+            windowNumber: event.windowNumber,
+            context: nil,
+            characters: "\r",
+            charactersIgnoringModifiers: "\r",
+            isARepeat: event.isARepeat,
+            keyCode: UInt16(kVK_Return))
+    }
+
     private static let caretColor = NSColor(Theme.Colors.textPrimary)
 
-    /// Caret hiding on SwiftUI's own field editor. docs/features/palette.md#menu-open-input-freeze
+    /// docs/features/palette.md#menu-open-input-freeze
     private func setSearchCaretHidden(_ hidden: Bool) {
         guard let editor = fieldEditor else { return }
         editor.insertionPointColor = hidden ? .clear : Self.caretColor
@@ -131,54 +150,9 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         editor.updateInsertionPointStateAndRestartTimer(!hidden)
     }
 
-    /// Every event either mechanism sets a cursor on, so neither gets the last word.
-    private static let cursorEvents: Set<NSEvent.EventType> = [
-        .mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate,
-        .leftMouseDown, .leftMouseUp, .leftMouseDragged
-    ]
-
-    /// Clip view and field editor both claim a cursor, so the panel settles it after `super`.
-    private func applyCursorPolicy(for event: NSEvent) {
-        guard Self.cursorEvents.contains(event.type) else { return }
-        let point = convertPoint(fromScreen: NSEvent.mouseLocation)
-        let cursor = cursor(at: point)
-        guard NSCursor.current !== cursor else { return }
-        cursor.set()
-    }
-
-    func cursor(at point: NSPoint) -> NSCursor {
-        if let contentView, isEditableText(in: contentView, at: point) { return .iBeam }
-        guard paletteState?.mode.isNativeEditor != true else { return .arrow }
-        // Outset: the field editor AppKit installs is a point taller than the field it serves.
-        let text = searchFieldRect.insetBy(dx: -Self.fieldEditorSlack, dy: -Self.fieldEditorSlack)
-        return text.contains(point) ? .iBeam : .arrow
-    }
-
-    private func isEditableText(in view: NSView, at point: NSPoint) -> Bool {
-        let local = view.convert(point, from: nil)
-        guard !view.isHidden, view.alphaValue > 0,
-            view.bounds.intersection(view.visibleRect).contains(local)
-        else { return false }
-        if let field = view as? NSTextField { return field.isEditable }
-        if let text = view as? NSTextView { return text.isEditable }
-        return view.subviews.contains { isEditableText(in: $0, at: point) }
-    }
-
-    /// docs/features/palette.md: a 24pt editor in a 23pt field, so its I-beam overhangs.
-    private static let fieldEditorSlack: CGFloat = 2
-
-    /// SwiftUI reports the field top-left down; AppKit reads the window bottom-left up.
-    private var searchFieldRect: CGRect {
-        guard let frame = paletteState?.searchFieldFrame, !frame.isEmpty,
-            let height = contentView?.bounds.height
-        else { return .zero }
-        return CGRect(
-            x: frame.minX, y: height - frame.maxY, width: frame.width, height: frame.height)
-    }
-
     override func sendEvent(_ event: NSEvent) {
         if consumeMenuDismissal(event) { return }
-        if event.type == .scrollWheel, paletteState?.mode.isNativeEditor == true {
+        if event.type == .scrollWheel, paletteState?.showsForm == true {
             onDismissMenu?()
         }
         switch event.type {
@@ -193,9 +167,16 @@ final class PalettePanel: NSPanel, AnimatedPanel {
             paletteState?.noteCommandHeld(event.modifierFlags.contains(.command))
         default: break
         }
-        defer { applyCursorPolicy(for: event) }
+        // ⌃M is Return, but a multi-line editor keeps it as a newline.
+        if event.type == .keyDown,
+            fieldEditor?.isFieldEditor != false,
+            let key = Self.navigationReturn(for: event)
+        {
+            sendEvent(key)
+            return
+        }
         // Before every other rule, so the arrows' own policies apply to the chords too.
-        if event.type == .keyDown, let arrow = Self.emacsArrow(for: event) {
+        if event.type == .keyDown, let arrow = Self.navigationArrow(for: event) {
             sendEvent(arrow)
             return
         }
@@ -237,7 +218,7 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         super.sendEvent(event)
     }
 
-    private func consumeMenuDismissal(_ event: NSEvent) -> Bool {
+    func consumeMenuDismissal(_ event: NSEvent) -> Bool {
         switch event.type {
         case .leftMouseDown, .rightMouseDown:
             dismissingMouseButton = nil
@@ -265,6 +246,7 @@ final class PalettePanel: NSPanel, AnimatedPanel {
         )
 
         isFloatingPanel = true
+        allowsToolTipsWhenApplicationIsInactive = true
         acceptsMouseMovedEvents = true
         level = .palette
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]

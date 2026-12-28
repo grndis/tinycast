@@ -44,7 +44,16 @@ enum TextTranslator {
 
     /// Installed pairs only: a missing language is downloaded in System Settings, never from here.
     static func translate(_ text: String, to target: Locale.Language) async throws -> String {
-        guard let source = sourceLanguage(of: text) else { throw Failure.undetectableSource }
+        try await translate(text, from: nil, to: target)
+    }
+
+    /// A pinned source skips detection; nil keeps the inline action's own guess.
+    static func translate(
+        _ text: String, from source: Locale.Language?, to target: Locale.Language
+    ) async throws -> String {
+        guard let source = source ?? detectedLanguage(of: text) else {
+            throw Failure.undetectableSource
+        }
         guard !isSameLanguage(source, target) else { return text }
         let availability = LanguageAvailability()
         switch await availability.status(from: source, to: target) {
@@ -69,6 +78,11 @@ enum TextTranslator {
         }
         let targetIsInstalled = await installedPair(partners, targets, availability) != nil
         throw Failure.notInstalled(language: displayName(of: targetIsInstalled ? source : target))
+    }
+
+    /// The manual screen shows the guess before it translates; the inline action never needs it.
+    static func detectedLanguage(of text: String) -> Locale.Language? {
+        sourceLanguage(of: text)
     }
 
     private static func translate(
