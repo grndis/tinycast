@@ -129,12 +129,12 @@ final class TranslateCoordinator {
 
     func pasteKeepingWindowOpen(into app: NSRunningApplication?) {
         guard !translation.isEmpty else { return }
-        Paster.pasteStringInPlace(translation, into: app)
+        Paster.pasteString(translation, into: app.map(InjectionTarget.external), delivery: .inPlace)
     }
 
     func paste(to app: NSRunningApplication?) {
         guard !translation.isEmpty else { return }
-        Paster.pasteString(translation, previousApp: app)
+        Paster.pasteString(translation, into: app.map(InjectionTarget.external))
     }
 
     func speakSource() {

@@ -531,7 +531,7 @@ extension PaletteSuite {
             charactersIgnoringModifiers: character, isARepeat: false, keyCode: UInt16(keyCode))!
     }
 
-    @Test func vimChordsRespellAsTheirArrows() {
+    @Test @MainActor func vimChordsRespellAsTheirArrows() {
         let arrows: [(Int, String, Int)] = [
             (kVK_ANSI_J, "j", kVK_DownArrow), (kVK_ANSI_K, "k", kVK_UpArrow),
             (kVK_ANSI_H, "h", kVK_LeftArrow), (kVK_ANSI_L, "l", kVK_RightArrow)
@@ -542,7 +542,7 @@ extension PaletteSuite {
         }
     }
 
-    @Test func emacsChordsStillRespellAsTheirArrows() {
+    @Test @MainActor func emacsChordsStillRespellAsTheirArrows() {
         let arrows: [(Int, String, Int)] = [
             (kVK_ANSI_N, "n", kVK_DownArrow), (kVK_ANSI_P, "p", kVK_UpArrow),
             (kVK_ANSI_B, "b", kVK_LeftArrow), (kVK_ANSI_F, "f", kVK_RightArrow)
@@ -553,22 +553,22 @@ extension PaletteSuite {
         }
     }
 
-    @Test func aChordCarryingAnotherModifierStaysItself() {
+    @Test @MainActor func aChordCarryingAnotherModifierStaysItself() {
         #expect(PalettePanel.navigationArrow(for: Self.key(kVK_ANSI_H, "h", [.control, .shift])) == nil)
     }
 
-    @Test func anUnmodifiedKeyStaysItself() {
+    @Test @MainActor func anUnmodifiedKeyStaysItself() {
         #expect(PalettePanel.navigationArrow(for: Self.key(kVK_ANSI_H, "h", [])) == nil)
     }
 
-    @Test func controlMRespellsAsReturn() {
+    @Test @MainActor func controlMRespellsAsReturn() {
         let respelled = PalettePanel.navigationReturn(for: Self.key(kVK_ANSI_M, "m", [.control]))
         #expect(respelled?.keyCode == UInt16(kVK_Return))
         #expect(respelled?.modifierFlags.isEmpty == true)
         #expect(respelled?.specialKey == .carriageReturn)
     }
 
-    @Test func anMWithAnotherModifierStaysItself() {
+    @Test @MainActor func anMWithAnotherModifierStaysItself() {
         #expect(
             PalettePanel.navigationReturn(for: Self.key(kVK_ANSI_M, "m", [.control, .shift]))
                 == nil)
