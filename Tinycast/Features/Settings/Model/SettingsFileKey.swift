@@ -16,6 +16,9 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case iconStyle = "appearance.iconStyle"
     case interfaceSize = "appearance.interfaceSize"
     case compactMode = "appearance.compactMode"
+    case showWidgetsInCompactMode = "appearance.showWidgetsInCompactMode"
+    case widgetLayout = "appearance.widgets"
+    case widgetFlight = "appearance.widgetFlight"
     case compactBarCommands = "appearance.compactBarCommands"
     case openOnCursorScreen = "appearance.followCursorAcrossDisplays"
     case paletteDraggable = "appearance.dragToReposition"
@@ -109,6 +112,7 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case clipboardDefaultAction = "clipboard.defaultAction"
     case clipboardDisabledApps = "clipboard.disabledApps"
     case clipboardCommands = "clipboard.commands"
+    case emojiEnabled = "emoji.enabled"
     case emojiSkinTone = "emoji.skinTone"
     case emojiGridColumns = "emoji.gridColumns"
     case emojiCommands = "emoji.commands"
@@ -125,7 +129,6 @@ enum SettingsFileKey: String, CaseIterable, Sendable {
     case calendarMenuBarHidesWhenEmpty = "calendar.menuBarHidesWhenEmpty"
     case hideCurrentEvent = "calendar.hideCurrentEventAfterMinutes"
     case calendarCommands = "calendar.commands"
-    case extensionsShowInLauncher = "extensions.showInLauncher"
 
     var section: String { String(rawValue.prefix { $0 != "." }) }
 

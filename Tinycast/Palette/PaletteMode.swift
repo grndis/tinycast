@@ -19,6 +19,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case customCommands
     /// One meeting's read-only page, pushed from that meeting's own actions.
     case meetingDetails
+    case flightDetails
     case uninstall
     case quicklinks
     case quicklinkEditor
@@ -26,6 +27,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case snippetEditor
     case dictionary
     case translate
+    /// A running extension's view command.
     case extensionCommand
 
     var id: String { rawValue }
@@ -52,6 +54,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .eventEditor: return "calendar.badge.plus"
         case .customCommandEditor, .customCommands: return CustomCommand.sfSymbol
         case .meetingDetails: return "calendar"
+        case .flightDetails: return LauncherWidget.flightTracker.symbol
         case .uninstall: return "trash"
         case .quicklinks, .quicklinkEditor: return Quicklink.sfSymbol
         case .snippets, .snippetEditor: return "curlybraces"
@@ -79,6 +82,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .customCommandEditor: return String(localized: "Command editor")
         case .customCommands: return String(localized: "Search custom commands…")
         case .meetingDetails: return String(localized: "Meeting details")
+        case .flightDetails: return LauncherWidget.flightTracker.title
         case .uninstall: return String(localized: "Filter files and folders by name…")
         case .quicklinks: return String(localized: "Search quicklinks…")
         case .quicklinkEditor: return String(localized: "Quicklink editor")
@@ -86,7 +90,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .snippetEditor: return String(localized: "Snippet editor")
         case .dictionary: return String(localized: "Look up a word…")
         case .translate: return String(localized: "Translate text…")
-        // Replaced by the command's own `searchBarPlaceholder` whenever it declares one.
+        // The tree's own placeholder replaces this once it renders.
         case .extensionCommand: return String(localized: "Search…")
         }
     }
